@@ -97,6 +97,8 @@ export const GallerySection: React.FC = () => {
                   <img
                     src={item.src}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   

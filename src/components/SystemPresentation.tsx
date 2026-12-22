@@ -11,6 +11,7 @@ import { IhmEmulator } from './IhmEmulator';
 
 export const SystemPresentation: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'3d' | 'ihm' | 'instalado'>('3d');
+  const [isNearViewport, setIsNearViewport] = useState(false);
 
   // 3D Central Enclosure State
   const canvas3DRef = useRef<HTMLCanvasElement>(null);
@@ -50,9 +51,29 @@ export const SystemPresentation: React.FC = () => {
     }
   };
 
+  // Carrega a cena 3D e texturas somente quando o visitante aproxima do bloco #central-vts
+  useEffect(() => {
+    if (isNearViewport || !container3DRef.current) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '500px 0px' }
+    );
+    observer.observe(container3DRef.current);
+    return () => observer.disconnect();
+  }, [isNearViewport]);
+
   // 3D Cabinet Viewer Effect
   useEffect(() => {
-    if (activeTab !== '3d' || !canvas3DRef.current || !container3DRef.current) return;
+    if (!isNearViewport || activeTab !== '3d' || !canvas3DRef.current || !container3DRef.current) return;
 
     const width = container3DRef.current.clientWidth;
     const height = container3DRef.current.clientHeight;
@@ -461,7 +482,7 @@ export const SystemPresentation: React.FC = () => {
       renderer.domElement.removeEventListener('click', onClick);
       renderer.dispose();
     };
-  }, [activeTab]);
+  }, [activeTab, isNearViewport]);
 
   const features = [
     {
@@ -595,6 +616,8 @@ export const SystemPresentation: React.FC = () => {
                 <img 
                   src="/assets/central-outfire-instalada.jpg" 
                   alt="Central Outfire Instalada em Cozinha Real" 
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover rounded-2xl transition-all duration-500 group-hover:scale-105"
                 />
               )}

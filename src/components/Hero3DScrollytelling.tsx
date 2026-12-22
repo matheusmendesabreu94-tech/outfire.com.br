@@ -5,7 +5,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import {
   Flame, ShieldCheck, AlertOctagon, ZapOff, Wind, Droplets,
   RotateCcw, Sparkles, BellRing, Eye, Camera, CheckCircle2,
-  ChevronDown, Radio, XCircle, User, Play, Pause, MousePointer, HelpCircle,
+  Radio, XCircle, Play, Pause, MousePointer, HelpCircle,
   Volume2, VolumeX, ShieldAlert, UtensilsCrossed, Zap, AlertTriangle,
   Package, Wrench, Cpu, ArrowRight, Layers
 } from 'lucide-react';
@@ -829,14 +829,41 @@ export const Hero3DScrollytelling: React.FC<HeroProps> = ({ onOpenPortal }) => {
     }
   }, [stopAllAudioCycles]);
 
-  // Helpers de navegação na página
-  const scrollToKitchen = () => {
-    if (containerRef.current) {
-      containerRef.current.scrollIntoView({ behavior: 'smooth' });
+  // Recebe cliques do SplashHero mesmo se o chunk Three.js terminou de carregar apos o clique
+  useEffect(() => {
+    const runScenario = (mode: 'real_fire' | 'accidental_discharge' | 'choose') => {
+      if (containerRef.current) {
+        containerRef.current.scrollIntoView({ behavior: 'smooth' });
+      }
+      hasShownEntryModalRef.current = true;
+      if (mode === 'real_fire') {
+        setShowEntryModal(false);
+        startRealFireScenario();
+      } else if (mode === 'accidental_discharge') {
+        setShowEntryModal(false);
+        startAccidentalDischargeScenario();
+      } else {
+        setShowEntryModal(true);
+      }
+    };
+
+    if (window.__outfirePendingScenario) {
+      const pending = window.__outfirePendingScenario;
+      window.__outfirePendingScenario = null;
+      runScenario(pending);
     }
-    hasShownEntryModalRef.current = true;
-    setShowEntryModal(true);
-  };
+
+    const handleExternalScenario = (event: Event) => {
+      const customEvent = event as CustomEvent<'real_fire' | 'accidental_discharge' | 'choose'>;
+      window.__outfirePendingScenario = null;
+      runScenario(customEvent.detail);
+    };
+
+    window.addEventListener('outfire:start-scenario', handleExternalScenario);
+    return () => {
+      window.removeEventListener('outfire:start-scenario', handleExternalScenario);
+    };
+  }, [startRealFireScenario, startAccidentalDischargeScenario]);
 
   // Abre o pop-up de escolha de simulação na primeira vez que a seção 3D entra em visão
   useEffect(() => {
@@ -3514,95 +3541,6 @@ export const Hero3DScrollytelling: React.FC<HeroProps> = ({ onOpenPortal }) => {
 
   return (
     <>
-      {/* TELA 1 DE ABERTURA (SPLASH HERO): FUNDO PRETO, LOGO DOURADO E ACESSO RÁPIDO AOS PORTAIS */}
-      <section
-        id="splash-hero"
-        className="relative w-full h-[100dvh] bg-[#05070a] flex flex-col items-center justify-center select-none overflow-hidden z-20"
-      >
-        {/* Top Header Bar */}
-        <div className="absolute top-0 left-0 w-full z-30 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-b from-[#05070a]/95 via-[#05070a]/60 to-transparent">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-2.5 w-2.5 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#d4af37] opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#d4af37]"></span>
-            </span>
-            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-[#e5c05d] font-bold">
-              NBR 14518 / NFPA 96 & 17A
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => onOpenPortal?.('client')}
-              className="px-3 sm:px-4 py-2 rounded-xl bg-black/60 hover:bg-[#d4af37]/20 border border-[#d4af37]/40 hover:border-[#d4af37] text-[#f3e5ab] text-xs font-bold transition-all shadow-[0_0_15px_rgba(212,175,55,0.2)] flex items-center gap-2 cursor-pointer backdrop-blur-md"
-              title="Acessar Área do Cliente / Restaurante"
-            >
-              <User className="w-3.5 h-3.5 text-[#d4af37]" />
-              <span>Área do Cliente</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Brilho radial dourado no centro */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#d4af37]/15 via-[#0a0c10]/60 to-[#05070a] pointer-events-none" />
-
-        {/* LOGO OUTFIRE DOURADO CENTRALIZADO */}
-        <div className="relative z-10 flex flex-col items-center justify-center px-4 text-center">
-          <img
-            src="/assets/logo-outfire-gold.png"
-            alt="Outfire Sistemas Contra Incêndio"
-            className="w-80 sm:w-96 md:w-[480px] max-w-[88vw] object-contain drop-shadow-[0_0_45px_rgba(212,175,55,0.4)] select-none transition-transform duration-700 hover:scale-105"
-          />
-        </div>
-
-        {/* SETA DOURADA & OPÇÕES PARA INICIAR A SIMULAÇÃO */}
-        <div className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 z-30 w-full max-w-md px-4">
-          <button
-            onClick={scrollToKitchen}
-            aria-label="Descer para a simulação da cozinha"
-            className="flex flex-col items-center gap-1.5 group cursor-pointer focus:outline-none"
-          >
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-[#d4af37]/50 bg-black/70 backdrop-blur-md flex items-center justify-center shadow-[0_0_25px_rgba(212,175,55,0.35)] group-hover:border-[#d4af37] group-hover:scale-110 group-hover:shadow-[0_0_40px_rgba(212,175,55,0.6)] transition-all">
-              <ChevronDown className="w-5 h-5 sm:w-6 sm:h-6 text-[#d4af37] animate-bounce" />
-            </div>
-            <span className="text-[10px] sm:text-[11px] font-bold text-[#f3e5ab] tracking-wide uppercase opacity-90 group-hover:opacity-100 flex items-center gap-1.5 bg-black/70 px-3.5 py-1 rounded-full border border-[#d4af37]/40 backdrop-blur-sm shadow-md">
-              <Sparkles className="w-3.5 h-3.5 text-[#d4af37]" />
-              <span>Iniciar Simulação 3D Interativa</span>
-            </span>
-          </button>
-
-          {/* Atalhos Rápidos Diretos */}
-          <div className="flex items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                if (containerRef.current) containerRef.current.scrollIntoView({ behavior: 'smooth' });
-                setShowEntryModal(false);
-                startRealFireScenario();
-              }}
-              className="px-3 py-1 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-500/60 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition-all hover:scale-105 active:scale-95"
-            >
-              <Flame className="w-3 h-3 text-red-400" />
-              <span>Incêndio Real</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (containerRef.current) containerRef.current.scrollIntoView({ behavior: 'smooth' });
-                setShowEntryModal(false);
-                startAccidentalDischargeScenario();
-              }}
-              className="px-3 py-1 rounded-lg bg-black/80 hover:bg-[#d4af37]/20 border border-[#d4af37]/60 text-[#f3e5ab] text-[11px] font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition-all hover:scale-105 active:scale-95"
-            >
-              <UtensilsCrossed className="w-3 h-3 text-[#d4af37]" />
-              <span>Disparo Acidental</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
       {/* TELA 2: CENÁRIO DA COZINHA INDUSTRIAL & SIMULAÇÃO 3D (100dvh SUAVE COMO UM VÍDEO) */}
       <section
         id="hero-3d"

@@ -135,6 +135,8 @@ export const SolutionsShowcase: React.FC = () => {
               <img
                 src="/assets/apresentacao-kit-completo.jpg"
                 alt="Vendemos o Kit Completo para sua Loja - Outfire"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
               />
 
@@ -232,6 +234,8 @@ export const SolutionsShowcase: React.FC = () => {
               <img
                 src="/assets/apresentacao-instalacao-manutencao.jpg"
                 alt="Instalação e Manutenção Profissional Outfire em todo o Brasil"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
               />
 

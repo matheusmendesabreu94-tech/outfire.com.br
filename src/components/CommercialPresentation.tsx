@@ -257,13 +257,13 @@ export const CommercialPresentation: React.FC = () => {
 
             {/* Video Container (16:9) */}
             <div className="relative aspect-video w-full bg-black">
-              <video
-                ref={videoRef}
-                src="/assets/videos/apresentacao-comercial-outfire.mp4"
-                poster="/assets/presentation/capa_apresentacao.jpg"
-                controls
-                playsInline
-                preload="metadata"
+                <video
+                  ref={videoRef}
+                  src="/assets/videos/apresentacao-comercial-outfire.mp4"
+                  poster="/assets/presentation/capa_apresentacao.jpg"
+                  controls
+                  playsInline
+                  preload="none"
                 className="w-full h-full object-contain"
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
