@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { dispatchAndOpenWhatsApp } from '../utils/leadDispatcher';
 import { useWhatsAppModal } from '../context/WhatsAppModalContext';
+import { trackAndOpenDirectWhatsApp } from '../utils/tracking';
 
 interface ContactFooterProps {
   onOpenPortal?: (mode?: 'client' | 'admin') => void;
@@ -97,6 +98,15 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ onOpenPortal }) =>
                 href="https://wa.me/5515996576807?text=Ol%C3%A1%2C%20gostaria%20de%20falar%20com%20o%20setor%20de%20Manuten%C3%A7%C3%A3o%20e%20Engenharia%20da%20Outfire."
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  trackAndOpenDirectWhatsApp({
+                    whatsappUrl: 'https://wa.me/5515996576807?text=Ol%C3%A1%2C%20gostaria%20de%20falar%20com%20o%20setor%20de%20Manuten%C3%A7%C3%A3o%20e%20Engenharia%20da%20Outfire.',
+                    origem: 'footer_manutencao_whatsapp',
+                    phoneDisplay: '(15) 99657-6807',
+                    label: 'Manutenção & Engenharia',
+                  });
+                }}
                 className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-amber-500/30 transition-all text-white group"
               >
                 <div className="w-12 h-12 rounded-xl bg-amber-600/20 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
@@ -115,6 +125,15 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ onOpenPortal }) =>
                 href="https://wa.me/5515981577847?text=Ol%C3%A1%2C%20preciso%20de%20Suporte%20T%C3%A9cnico%20e%20P%C3%B3s-Venda%20Outfire."
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  trackAndOpenDirectWhatsApp({
+                    whatsappUrl: 'https://wa.me/5515981577847?text=Ol%C3%A1%2C%20preciso%20de%20Suporte%20T%C3%A9cnico%20e%20P%C3%B3s-Venda%20Outfire.',
+                    origem: 'footer_suporte_whatsapp',
+                    phoneDisplay: '(15) 98157-7847',
+                    label: 'Suporte Técnico & Pós-Venda',
+                  });
+                }}
                 className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-red-500/30 transition-all text-white group"
               >
                 <div className="w-12 h-12 rounded-xl bg-red-600/20 border border-red-500/30 flex items-center justify-center text-red-400 group-hover:scale-110 transition-transform">

@@ -4,6 +4,7 @@ import {
   CheckCircle2, Sparkles, Maximize2, ArrowRight
 } from 'lucide-react';
 import { useWhatsAppModal } from '../context/WhatsAppModalContext';
+import { trackAndOpenDirectWhatsApp } from '../utils/tracking';
 
 type PopupTab = 'kit' | 'instalacao';
 
@@ -283,6 +284,13 @@ export const SolutionsPopupModal: React.FC<SolutionsPopupModalProps> = ({
               href="https://wa.me/5511916999411?text=Olá!%20Estava%20no%20site%20da%20Outfire%20e%20gostaria%20de%20um%20atendimento%20técnico."
               target="_blank"
               rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault();
+                trackAndOpenDirectWhatsApp({
+                  whatsappUrl: 'https://wa.me/5511916999411?text=Ol%C3%A1!%20Estava%20no%20site%20da%20Outfire%20e%20gostaria%20de%20um%20atendimento%20t%C3%A9cnico.',
+                  origem: 'popup_solucoes_whatsapp_direto',
+                });
+              }}
               className="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition-all"
             >
               <Phone className="w-3.5 h-3.5" />

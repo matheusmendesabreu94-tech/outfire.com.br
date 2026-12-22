@@ -5,6 +5,7 @@ import {
   ArrowRight, Flame, Layers
 } from 'lucide-react';
 import { useWhatsAppModal } from '../context/WhatsAppModalContext';
+import { trackAndOpenDirectWhatsApp } from '../utils/tracking';
 
 type TabType = 'kit' | 'instalacao';
 
@@ -182,6 +183,14 @@ export const SolutionsShowcase: React.FC = () => {
                     href="https://wa.me/5511916999411?text=Olá!%20Gostaria%20de%20um%20orçamento%20do%20Kit%20Completo%20Outfire%20para%20minha%20cozinha."
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      trackAndOpenDirectWhatsApp({
+                        whatsappUrl: 'https://wa.me/5511916999411?text=Ol%C3%A1!%20Gostaria%20de%20um%20or%C3%A7amento%20do%20Kit%20Completo%20Outfire%20para%20minha%20cozinha.',
+                        origem: 'solucoes_kit_whatsapp_direto',
+                        detalhes: 'Orçamento Kit Completo Outfire',
+                      });
+                    }}
                     className="w-full sm:w-auto px-5 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all"
                   >
                     <Phone className="w-4 h-4" />
@@ -271,6 +280,14 @@ export const SolutionsShowcase: React.FC = () => {
                     href="https://wa.me/5511916999411?text=Olá!%20Gostaria%20de%20agendar%20uma%20instalação%20ou%20manutenção%20para%20minha%20cozinha."
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      trackAndOpenDirectWhatsApp({
+                        whatsappUrl: 'https://wa.me/5511916999411?text=Ol%C3%A1!%20Gostaria%20de%20agendar%20uma%20instala%C3%A7%C3%A3o%20ou%20manuten%C3%A7%C3%A3o%20para%20minha%20cozinha.',
+                        origem: 'solucoes_instalacao_whatsapp_direto',
+                        detalhes: 'Instalação ou Manutenção Preventiva/Corretiva',
+                      });
+                    }}
                     className="w-full sm:w-auto px-5 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all"
                   >
                     <Phone className="w-4 h-4" />

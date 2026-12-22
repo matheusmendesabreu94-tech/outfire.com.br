@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { CartItem } from '../types';
 import { useWhatsAppModal } from '../context/WhatsAppModalContext';
-import { saveLead } from '../utils/leadStorage';
+import { dispatchAndOpenWhatsApp } from '../utils/leadDispatcher';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -46,7 +46,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     0
   );
 
-  const handleSendOrderWhatsApp = (e: React.FormEvent) => {
+  const handleSendOrderWhatsApp = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
 
@@ -55,8 +55,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       return;
     }
 
-    // 1. Salva o lead com os dados do pedido no localStorage para garantia total
-    saveLead({
+    await dispatchAndOpenWhatsApp({
       nome: leadForm.nome.trim(),
       telefone: leadForm.telefone.trim(),
       email: leadForm.email.trim(),
@@ -64,35 +63,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       cidade: leadForm.cidade.trim() || 'Não informada',
       origem: 'carrinho_whatsapp',
       totalPedido: totalBRL,
-      detalhes: cartItems.map(i => `${i.product.name} (Qtd: ${i.quantity})`).join(', ')
+      cartItems,
     });
 
-    // 2. Monta a mensagem estruturada para o WhatsApp
-    let msg = `🛒 *PEDIDO OFICIAL — LOJA OUTFIRE.COM.BR*\n\n`;
-    msg += `📋 *DADOS DO COMPRADOR / LEAD:*\n`;
-    msg += `👤 *Nome:* ${leadForm.nome.trim()}\n`;
-    msg += `🏢 *Loja / Empresa que representa:* ${leadForm.empresa.trim()}\n`;
-    msg += `📱 *WhatsApp:* ${leadForm.telefone.trim()}\n`;
-    msg += `✉️ *E-mail:* ${leadForm.email.trim()}\n`;
-    if (leadForm.cidade.trim()) {
-      msg += `📍 *Cidade / UF:* ${leadForm.cidade.trim()}\n`;
-    }
-    msg += `\n📦 *ITENS DO PEDIDO:*\n`;
-
-    cartItems.forEach((item, idx) => {
-      msg += `${idx + 1}. *${item.product.name}*\n`;
-      msg += `   SKU: ${item.product.sku} | Qtd: ${item.quantity} un\n`;
-      msg += `   Valor: R$ ${(item.product.priceBRL * item.quantity).toLocaleString('pt-BR')},00\n\n`;
-    });
-
-    msg += `💰 *TOTAL DO PEDIDO:* R$ ${totalBRL.toLocaleString('pt-BR')},00\n\n`;
-    msg += `Olá, equipe Outfire! Acabei de montar esse pedido na loja do site e gostaria de confirmar a disponibilidade para faturamento e envio. Aguardo retorno!`;
-
-    // 3. Abre o WhatsApp oficial da Outfire
-    const whatsappUrl = `https://wa.me/5511916999411?text=${encodeURIComponent(msg)}`;
-    window.open(whatsappUrl, '_blank');
-
-    // 4. Exibe a tela de sucesso
+    onClearCart();
     setStep('success');
   };
 

@@ -1,6 +1,11 @@
 import { LeadItem, CartItem } from '../types';
 import { saveLead } from './leadStorage';
 import { saveCrmLead } from './crmStorage';
+import {
+  OFFICIAL_WHATSAPP_PHONE_DISPLAY,
+  saveConversionSnapshot,
+  navigateToThankYouPage,
+} from './tracking';
 
 const OFFICIAL_WHATSAPP_NUMBER = '5511916999411';
 
@@ -15,6 +20,7 @@ export interface DispatchLeadInput {
   totalPedido?: number;
   cartItems?: CartItem[];
   customMessage?: string;
+  redirectToThankYou?: boolean;
 }
 
 /**
@@ -81,6 +87,7 @@ async function sendBackgroundNotification(lead: LeadItem, rawInput: DispatchLead
   };
 
   // Canal Primário Seguro: Script de backend interno da Outfire (/api/send-lead.php)
+  // keepalive garante entrega mesmo quando o navegador navega para /obrigado em seguida
   try {
     fetch('/api/send-lead.php', {
       method: 'POST',
@@ -88,16 +95,19 @@ async function sendBackgroundNotification(lead: LeadItem, rawInput: DispatchLead
         'Content-Type': 'application/json',
         'X-Requested-With': 'XMLHttpRequest'
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      keepalive: true
     }).catch(() => {});
   } catch {}
 }
 
 /**
  * Função mestre:
- * 1. Salva no localStorage imediatamente.
- * 2. Dispara a notificação de segundo plano.
- * 3. Abre o WhatsApp com a mensagem pronta.
+ * 1. Salva no localStorage e CRM imediatamente.
+ * 2. Dispara a notificação de segundo plano com keepalive.
+ * 3. Grava contexto temporário de conversão (sem PII na URL).
+ * 4. Abre o WhatsApp de forma síncrona com a mensagem pronta.
+ * 5. Direciona a aba do site para /obrigado para contabilização no Google Ads.
  */
 export async function dispatchAndOpenWhatsApp(input: DispatchLeadInput): Promise<{ lead: LeadItem; whatsappUrl: string }> {
   // 1. Salva o lead localmente
@@ -132,16 +142,34 @@ export async function dispatchAndOpenWhatsApp(input: DispatchLeadInput): Promise
     // Falha silenciosa de sincronização
   }
 
-  // 2. Dispara notificação de fundo (não bloqueante)
+  // 2. Dispara notificação de fundo (não bloqueante com keepalive)
   sendBackgroundNotification(savedLead, input).catch(() => {});
 
   // 3. Monta a URL do WhatsApp
   const messageText = formatWhatsAppMessage(input);
   const whatsappUrl = `https://wa.me/${OFFICIAL_WHATSAPP_NUMBER}?text=${encodeURIComponent(messageText)}`;
 
-  // 4. Abre o WhatsApp no navegador / app
+  // 4. Salva resumo temporário para exibir na página /obrigado
+  saveConversionSnapshot({
+    nome: savedLead.nome,
+    empresa: savedLead.empresa,
+    cidade: savedLead.cidade,
+    origem: savedLead.origem,
+    detalhes: savedLead.detalhes,
+    totalPedido: savedLead.totalPedido,
+    whatsappUrl,
+    phoneDisplay: OFFICIAL_WHATSAPP_PHONE_DISPLAY,
+    label: 'WhatsApp Comercial Oficial Outfire',
+    timestamp: savedLead.timestamp,
+    conversionTracked: false,
+  });
+
+  // 5. Abre o WhatsApp no navegador / app e navega a aba para /obrigado
   if (typeof window !== 'undefined') {
-    window.open(whatsappUrl, '_blank');
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    if (input.redirectToThankYou !== false) {
+      navigateToThankYouPage(140);
+    }
   }
 
   return { lead: savedLead, whatsappUrl };

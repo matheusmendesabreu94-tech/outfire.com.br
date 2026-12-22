@@ -17,6 +17,7 @@ import {
   drawAbortedScreenToCanvas
 } from '../utils/ihmScreen';
 import { soundEffects } from '../utils/soundEffects';
+import { trackAndOpenDirectWhatsApp } from '../utils/tracking';
 import { createCylinderLabelTexture } from '../utils/cylinderLabels';
 import { useWhatsAppModal } from '../context/WhatsAppModalContext';
 
@@ -164,7 +165,27 @@ interface TelemetryData {
   temp: number;
   gasStatus: 'ABERTO' | 'CORTADO';
   exhaustStatus: 'LIGADO' | 'INTERTRAVADO' | 'DAMPER FECHADO (90°)';
-  systemStatus: 'PRONTIDÃO' | 'AQUECIMENTO' | 'ALERTA DE FOGO' | 'COMBATE ATIVO' | 'INCÊNDIO EXTINTO' | 'SENSOR 145°C / DAMPER' | 'DUTO ISOLADO (NBR 14518)';
+  systemStatus:
+    | 'PRONTIDÃO'
+    | 'AQUECIMENTO'
+    | 'AQUECIMENTO ANORMAL'
+    | 'ÓLEO SUPERAQUECIDO (>340°C)'
+    | 'ALERTA DE FOGO'
+    | 'COMBATE ATIVO'
+    | 'INCÊNDIO EXTINTO'
+    | 'SENSOR 145°C / DAMPER'
+    | 'MONITORANDO COIFA'
+    | 'SENSOR 145°C DETECTADO'
+    | 'FECHANDO DAMPER'
+    | 'DUTO ISOLADO (NBR 14518)'
+    | 'QUADRO DE COMANDO'
+    | 'EXAUSTÃO DESENERGIZADA'
+    | 'CENTRAL OUTFIRE VTS'
+    | 'GÁS CORTADO & ALARME'
+    | 'ENQUADRANDO BICOS'
+    | 'SAPONIFICANTE ATIVO'
+    | 'INJEÇÃO DE CO2 NO DUTO'
+    | 'SISTEMA SEGURO - NBR 14518';
   countdown: number;
 }
 
@@ -4009,7 +4030,7 @@ export const Hero3DScrollytelling: React.FC<HeroProps> = ({ onOpenPortal }) => {
                     type="button"
                     onClick={() => {
                       setShowAbortedModal(false);
-    setShowRealFireWarningModal(false);
+                      setShowRealFireWarningModal(false);
                       startRealFireScenario();
                     }}
                     className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 via-amber-500 to-[#d4af37] text-black font-black text-xs uppercase tracking-wide shadow-glow-gold hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-2"
@@ -4022,6 +4043,13 @@ export const Hero3DScrollytelling: React.FC<HeroProps> = ({ onOpenPortal }) => {
                     href="https://wa.me/5511916999411?text=Ol%C3%A1!%20Acabei%20de%20ver%20a%20simula%C3%A7%C3%A3o%20do%20disparo%20acidental%20e%20gostaria%20de%20um%20or%C3%A7amento%20da%20Central%20Outfire%20para%20minha%20cozinha."
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      trackAndOpenDirectWhatsApp({
+                        whatsappUrl: 'https://wa.me/5511916999411?text=Ol%C3%A1!%20Acabei%20de%20ver%20a%20simula%C3%A7%C3%A3o%20do%20disparo%20acidental%20e%20gostaria%20de%20um%20or%C3%A7amento%20da%20Central%20Outfire%20para%20minha%20cozinha.',
+                        origem: 'simulacao_3d_whatsapp_direto',
+                      });
+                    }}
                     className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wide transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] flex items-center justify-center gap-2"
                   >
                     <Sparkles className="w-4 h-4" />

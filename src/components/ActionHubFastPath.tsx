@@ -5,6 +5,7 @@ import {
   MessageSquare, Flame, Clock, Award, Layers
 } from 'lucide-react';
 import { useWhatsAppModal } from '../context/WhatsAppModalContext';
+import { trackAndOpenDirectWhatsApp } from '../utils/tracking';
 
 export const ActionHubFastPath: React.FC = () => {
   const { openLeadModal } = useWhatsAppModal();
@@ -341,6 +342,14 @@ export const ActionHubFastPath: React.FC = () => {
             href="https://wa.me/5511916999411?text=Olá!%20Passei%20pela%20apresentação%20no%20site%20da%20Outfire%20e%20gostaria%20de%20um%20atendimento%20rápido%20para%20a%20minha%20cozinha."
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => {
+              e.preventDefault();
+              trackAndOpenDirectWhatsApp({
+                whatsappUrl: 'https://wa.me/5511916999411?text=Ol%C3%A1!%20Passei%20pela%20apresenta%C3%A7%C3%A3o%20no%20site%20da%20Outfire%20e%20gostaria%20de%20um%20atendimento%20r%C3%A1pido%20para%20a%20minha%20cozinha.',
+                origem: 'hub_whatsapp_direto',
+                label: 'WhatsApp Atendimento Rápido Outfire',
+              });
+            }}
             className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/60 hover:scale-105 transition-all shrink-0 cursor-pointer"
           >
             <MessageSquare className="w-4 h-4 fill-white" />

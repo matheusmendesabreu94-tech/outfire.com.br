@@ -17,32 +17,47 @@ import { ClientPortalModal } from './components/portal/ClientPortalModal';
 import { OutfireOpsPortal } from './components/ops/OutfireOpsPortal';
 import { SolutionsPopupModal } from './components/SolutionsPopupModal';
 import { ActionHubFastPath } from './components/ActionHubFastPath';
+import { ThankYouPage } from './components/ThankYouPage';
+import { isThankYouRoute, isWhatsAppBridgeRoute } from './utils/tracking';
+
+type SpecialRoute = 'ops' | 'thankyou' | 'whatsapp_bridge' | null;
+
+function resolveSpecialRoute(): SpecialRoute {
+  if (typeof window === 'undefined') return null;
+  const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+
+  if (
+    path.startsWith('/outfire-ops') ||
+    path.startsWith('/ops') ||
+    path.startsWith('/admin') ||
+    path.startsWith('/tecnico') ||
+    hash.startsWith('#ops') ||
+    hash.startsWith('#outfire-ops') ||
+    hash.startsWith('#admin') ||
+    hash.startsWith('#tecnico')
+  ) {
+    return 'ops';
+  }
+
+  if (isThankYouRoute(path, hash)) {
+    return 'thankyou';
+  }
+
+  if (isWhatsAppBridgeRoute(path, hash)) {
+    return 'whatsapp_bridge';
+  }
+
+  return null;
+}
 
 function AppContent() {
   const [isPortalOpen, setIsPortalOpen] = useState(false);
-
-  // Rota secreta exclusiva para a Engenharia e Técnicos Outfire (aceita /outfire-ops, /ops, /admin, #ops, #admin, etc.)
-  const checkIsOpsRoute = () => {
-    if (typeof window === 'undefined') return false;
-    const path = window.location.pathname.toLowerCase();
-    const hash = window.location.hash.toLowerCase();
-    return (
-      path.startsWith('/outfire-ops') ||
-      path.startsWith('/ops') ||
-      path.startsWith('/admin') ||
-      path.startsWith('/tecnico') ||
-      hash.startsWith('#ops') ||
-      hash.startsWith('#outfire-ops') ||
-      hash.startsWith('#admin') ||
-      hash.startsWith('#tecnico')
-    );
-  };
-
-  const [isOpsRoute, setIsOpsRoute] = useState(checkIsOpsRoute);
+  const [specialRoute, setSpecialRoute] = useState<SpecialRoute>(resolveSpecialRoute);
 
   React.useEffect(() => {
     const handleRouteChange = () => {
-      setIsOpsRoute(checkIsOpsRoute());
+      setSpecialRoute(resolveSpecialRoute());
     };
     window.addEventListener('popstate', handleRouteChange);
     window.addEventListener('hashchange', handleRouteChange);
@@ -56,9 +71,16 @@ function AppContent() {
     setIsPortalOpen(true);
   };
 
-  // Se o usuário acessou a rota secreta /outfire-ops ou #ops, exibe o portal interno
-  if (isOpsRoute) {
+  if (specialRoute === 'ops') {
     return <OutfireOpsPortal />;
+  }
+
+  if (specialRoute === 'thankyou') {
+    return <ThankYouPage mode="thankyou" />;
+  }
+
+  if (specialRoute === 'whatsapp_bridge') {
+    return <ThankYouPage mode="whatsapp_bridge" />;
   }
 
   return (
