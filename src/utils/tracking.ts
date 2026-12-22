@@ -23,12 +23,10 @@ export const OFFICIAL_WHATSAPP_PHONE_DISPLAY = '(11) 91699-9411';
 export const THANK_YOU_PATH = '/obrigado';
 
 /**
- * Se desejar disparar diretamente via código o Google Ads / GA4 sem editar o HTML,
- * preencha os IDs abaixo (ex: 'AW-1234567890' e 'AW-1234567890/AbCdEfGhIjK').
- * Enquanto vazios, apenas `window.dataLayer` (GTM) e as regras de URL (`/obrigado`) operam.
+ * ID oficial do Google Ads e Snippet de Conversao (/obrigado) da conta 177-841-8835.
  */
-export const GOOGLE_TAG_ID = '';
-export const GOOGLE_ADS_CONVERSION_SEND_TO = '';
+export const GOOGLE_TAG_ID = 'AW-17611475919';
+export const GOOGLE_ADS_CONVERSION_SEND_TO = 'AW-17611475919/Z1h-CPD3wNIdEM-X581B';
 
 declare global {
   interface Window {
